@@ -73,9 +73,12 @@ change it or stop the motor on its own. One tag, five build targets
    undervoltage fault, so the 30 A input limit holds at any voltage
    (`hwconf/vesc/minim/mcconf_minim_flight_limits.h`). The pack relies on the PX4
    battery failsafe.
-8. **Directions** (26 Nov): invert 1 on T1 and T4, 0 on front, T2, T3, with the
-   phase wiring of that day. Target rule: T1 and T3 clockwise, T2 and T4 counter
-   clockwise.
+8. **Directions** (16 Dec): invert 1 on T1 and T3, 0 on T2 and T4, fixed for good;
+   the phase wires adapt to the flags. Rule, seen from behind the ship looking
+   forward, fin horizontal: T1 and T3 counter clockwise, T2 and T4 clockwise. The
+   code cannot tell which way a flag turns a motor, so a spin test per motor after
+   any flash or rewiring decides. From 26 Nov to 15 Dec the flags were 1 on T1 and
+   T4; T4 flew reversed on 15 Dec with that value.
 
 The bench targets `minim_back` and `minim_front` keep their behaviour.
 

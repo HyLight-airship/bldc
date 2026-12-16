@@ -20,7 +20,7 @@
 #ifndef HW_MINIM_FLIGHT_T2_H_
 #define HW_MINIM_FLIGHT_T2_H_
 
-// Airship flight build for the rear top counter clockwise T2 (U8) pod. The whole motor and app config is
+// Airship flight build for the rear top clockwise T2 (U8) pod. The whole motor and app config is
 // compiled in and loaded at every boot; flash is never read or written for
 // config (see conf_general.c). One binary per pod, so nothing is stored per unit.
 // Decisions and evidence: adr/0001-minim-flight-builds-fixed-config.md
@@ -33,9 +33,11 @@
 #define APPCONF_CONTROLLER_ID			4
 #define APPCONF_UAVCAN_ESC_INDEX		2
 
-// Direction flag as flown on 24 Nov 2026 with that day's phase wiring. The
-// spin direction depends on the phase wire order as well as on this flag, so
-// it must be confirmed by a spin test on the final harness before flight.
+// Direction rule, fixed since 16 Dec 2026: seen from behind the ship looking
+// forward, fin horizontal, T1 and T3 turn counter clockwise, T2 and T4
+// clockwise. Flag 1 on T1 and T3, 0 on T2 and T4, never changed again: the
+// phase wires adapt to the flag. The code cannot tell which way a flag turns
+// the motor, so a spin test on the ship after any flash or rewiring decides.
 #define MCCONF_M_INVERT_DIRECTION		0
 
 // Limits shared by the five flight builds, set before the motor config so
