@@ -79,6 +79,12 @@ change it or stop the motor on its own. One tag, five build targets
    code cannot tell which way a flag turns a motor, so a spin test per motor after
    any flash or rewiring decides. From 26 Nov to 15 Dec the flags were 1 on T1 and
    T4; T4 flew reversed on 15 Dec with that value.
+9. **Firmware number on CAN** (16 Dec): each flight build answers a UAVCAN param
+   read of `fw_hash` (by name, or by index 8) with the first 6 hex digits of its
+   commit as an integer, 0 when the build has no clean commit hash. Read only: never
+   refreshed from the config, never stored, and a set stays refused. The flight
+   controller compares it with the number it expects and warns per motor
+   (`libcanard/canard_driver.c` `flight_fw_hash_value`).
 
 The bench targets `minim_back` and `minim_front` keep their behaviour.
 

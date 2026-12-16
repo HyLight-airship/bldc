@@ -51,6 +51,9 @@
 #include "utils.h"
 #include "mcpwm_foc.h"
 #include "imu.h"
+#ifdef HW_MINIM_FLIGHT
+#include "firmware_metadata.h"
+#endif
 
 // Constants
 #define CAN_APP_NODE_NAME								"org.vesc." HW_NAME
@@ -241,8 +244,47 @@ static param_t parameters[] =
 	{"can_status_msgs_r2",	AP_PARAM_INT16,  0,   0,   255,   0},
 	{"can_esc_index",   	AP_PARAM_INT16,  0,   0, 255,   0},
 	{"controller_id",   	AP_PARAM_INT16,  0,   0, 253,   0},
-	{"ctl_dir",         	AP_PARAM_INT8,   0,   0, 1,     0}
+	{"ctl_dir",         	AP_PARAM_INT8,   0,   0, 1,     0},
+#ifdef HW_MINIM_FLIGHT
+	// Read only. The first 6 hex digits of the commit this binary was built
+	// from, as an integer, so the flight controller can tell which firmware an
+	// ESC runs. Filled once by canard_driver_init, never refreshed from the
+	// config and never stored. 0 when the build has no clean commit hash.
+	{"fw_hash",         	AP_PARAM_INT32,  0,   0, 0xFFFFFF, 0},
+#endif
 };
+
+#ifdef HW_MINIM_FLIGHT
+/*
+ * The first 6 hex digits of the commit hash of this build as an integer.
+ * 0 unless the hash is exactly 40 lower case hex digits: a build from a tree
+ * with uncommitted changes ("-dirty" after the hash) or with no hash gives 0.
+ */
+static int64_t flight_fw_hash_value(void) {
+	const char *h = GIT_COMMIT_HASH;
+	int64_t v = 0;
+
+	if (strlen(h) != 40) {
+		return 0;
+	}
+
+	for (int i = 0; i < 40; i++) {
+		int d;
+		if (h[i] >= '0' && h[i] <= '9') {
+			d = h[i] - '0';
+		} else if (h[i] >= 'a' && h[i] <= 'f') {
+			d = h[i] - 'a' + 10;
+		} else {
+			return 0;
+		}
+		if (i < 6) {
+			v = (v << 4) | d;
+		}
+	}
+
+	return v;
+}
+#endif
 
 /*
  * This function updates the local parameter value. It is called after reading the current appconf
@@ -377,6 +419,10 @@ void canard_driver_init(void) {
 	for (int i = 0;i < STATUS_MSGS_TO_STORE;i++) {
 		stat_msgs[i].id = -1;
 	}
+
+#ifdef HW_MINIM_FLIGHT
+	getParamByName("fw_hash")->val = flight_fw_hash_value();
+#endif
 
 	chThdCreateStatic(canard_thread_wa, sizeof(canard_thread_wa), NORMALPRIO, canard_thread, NULL);
 
